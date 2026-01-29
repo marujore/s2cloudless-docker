@@ -37,6 +37,7 @@ def scale_10k(data):
 
 def run_s2cloudless(safe_dir: Path, output_dir: Path):
     safe = find_band_files(safe_dir)
+    item_name = safe_dir.name.replace('.SAFE','')
 
     with rasterio.open(safe["B01"]) as src:
         B01=src.read()
@@ -98,13 +99,16 @@ def run_s2cloudless(safe_dir: Path, output_dir: Path):
         compress="lzw"
     )
 
-    with rasterio.open(output_dir / "clouds.tif", "w", **out_profile) as dst:
+    output_item_dir = output_dir / item_name
+    output_item_dir.mkdir(parents=True, exist_ok=True)
+
+    with rasterio.open(output_item_dir / f"{item_name}_s2cloudless_cloudmask.tif", "w", **out_profile) as dst:
         dst.write(mask)
 
     # Probability
     out_profile.update(dtype=cloud_probs.dtype)
 
-    with rasterio.open(output_dir / "clouds_prob.tif", "w", **out_profile) as dst:
+    with rasterio.open(output_item_dir / f"{item_name}_s2cloudless_cloudprob.tif", "w", **out_profile) as dst:
         dst.write(cloud_probs)
 
 def main():
